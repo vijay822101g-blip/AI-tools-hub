@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tools Hub - Integrated Login/Register (Fixed)</title>
+    
+    <style>
+        /* --- THEME COLORS (USING CSS VARIABLES FOR EASY SWITCHING) --- */
+        :root {
+            /* Color Palette */
+            --dark-color: #0B2E33;      /* Original Dark Blue/Green */
+            --medium-color: #4F7C82;    /* Original Medium Blue/Green */
+            --light-medium-color: #93B1B5; /* Original Light-Medium */
+            --light-color: #B8E3E9;     /* Original Lightest Blue */
+            --accent-color: #3F469E;    /* Deep Blue Accent for buttons/modals */
+
+            /* Dark Theme Defaults */
+            --color-bg-main: var(--dark-color);
+            --color-text-primary: var(--light-color);
+            --color-text-secondary: var(--light-medium-color);
+            --color-card-bg: #1A3F44;
+            --color-card-border: var(--medium-color);
+            --color-header-gradient-start: var(--medium-color);
+            --color-header-gradient-end: var(--dark-color);
+            --color-button-main-bg: var(--light-color);
+            --color-button-main-text: var(--dark-color);
+            --color-button-hover: var(--light-medium-color);
+        }
+
+        /* Light Mode Overrides */
+        body.light-mode {
+            --color-bg-main: #f0f0f0; 
+            --color-text-primary: var(--dark-color);
+            --color-text-secondary: #555555; 
+            --color-card-bg: #ffffff;
+            --color-card-border: var(--light-medium-color);
+            --color-header-gradient-start: var(--medium-color);
+            --color-header-gradient-end: var(--light-color);
+            --color-button-main-bg: var(--dark-color); 
+            --color-button-main-text: #ffffff;
+            --color-button-hover: var(--medium-color);
+        }
+
+        /* Basic Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            /* USER REQUEST: Bahnschrift SemiBold */
+            font-family: 'Bahnschrift SemiBold', 'Bahnschrift', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--color-bg-main);
+            color: var(--color-text-primary);
+            line-height: 1.6;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        /* --- AI Hub Header Styling --- */
+        header {
+            text-align: center;
+            padding: 30px 20px 20px 20px;
+            background: linear-gradient(135deg, var(--color-header-gradient-start), var(--color-header-gradient-end));
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.7);
+            position: relative;
+        }
+        .auth-buttons {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        .auth-buttons button {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: none;
+            background: var(--color-button-main-bg);
+            color: var(--color-button-main-text);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        /* Style for the new theme toggle button */
+        #themeToggleBtn {
+            font-size: 1.2em;
+            padding: 5px 10px;
+            background: var(--dark-color) !important;
+            color: var(--light-color) !important;
+        }
+        /* Style for the new global feedback button */
+        #globalFeedbackBtn {
+            background: var(--medium-color) !important;
+            color: var(--light-color) !important;
+        }
+        #globalFeedbackBtn:hover {
+            background: var(--accent-color) !important;
+        }
+        .auth-buttons button:hover {
+            background: var(--color-button-hover);
+        }
+        .logo {
+            width: 80px; height: 80px; 
+            background: var(--light-color); 
+            border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            margin: 0 auto 15px auto; font-size: 2.5em; font-weight: bold;
+            color: var(--dark-color); 
+            border: 3px solid var(--light-medium-color); 
+            box-shadow: 0 0 20px rgba(184, 227, 233, 0.9);
+        }
+        h1 { 
+            margin: 15px 0 5px 0; font-size: 2.6em; font-weight: 700; text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+            /* USER REQUEST: Arial Black */
+            font-family: 'Arial Black', sans-serif; 
+        }
+        p.subtitle { font-size: 1.1em; opacity: 0.9; }
+
+        /* Search & Filter Styles (from AI Hub) */
+        .utility-container { padding: 20px; max-width: 1300px; margin: 0 auto; }
+        #s {
+            width: 100%; padding: 18px 25px; border-radius: 12px; 
+            border: 2px solid var(--color-card-border);
+            background: var(--color-card-bg); 
+            color: var(--color-text-primary); 
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px; display: block; font-size: 1.1em;
+        }
+        #s:focus { 
+            box-shadow: 0 0 0 3px var(--light-color), 0 8px 25px rgba(0, 0, 0, 0.8); outline: none; 
+        }
+        .category-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; justify-content: center; }
+        .category-btn { 
+            background: var(--color-card-bg); 
+            color: var(--color-text-primary); 
+            border: none; padding: 10px 18px; border-radius: 20px; cursor: pointer; font-size: 0.95em; transition: background 0.2s, transform 0.1s; 
+        }
+        .category-btn:hover { 
+            background: var(--medium-color); 
+        }
+        .category-btn.active { 
+            background: var(--color-button-main-bg); 
+            color: var(--color-button-main-text); 
+            font-weight: bold; 
+            box-shadow: 0 0 10px rgba(184, 227, 233, 0.8); 
+        }
+
+        /* Grid & Card Styles (from AI Hub) */
+        .g { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; padding: 30px; max-width: 1300px; margin: 0 auto; }
+        .c {
+            padding: 25px; border-radius: 18px; 
+            background: var(--color-card-bg); 
+            border: 1px solid var(--color-card-border);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4); transition: transform 0.3s, box-shadow 0.3s, background 0.3s;
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .c:hover { 
+            transform: translateY(-7px); 
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.8), 0 0 15px var(--light-color); 
+            background: var(--medium-color); 
+        }
+        .c h3 { 
+            margin-top: 0; 
+            color: var(--color-text-primary); 
+            font-size: 1.4em; 
+            border-bottom: 2px solid var(--color-card-border); 
+            padding-bottom: 10px; margin-bottom: 15px; 
+        }
+        .c p { 
+            color: var(--color-text-secondary); 
+            font-size: 1em; flex-grow: 1; margin-bottom: 15px; /* Adjusted margin */
+        }
+
+        /* Card Footer for multiple buttons */
+        .c .card-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap; /* Added for responsiveness */
+        }
+
+        .c .card-footer button { 
+            width: 100%; 
+            flex-grow: 1; 
+            padding: 12px 15px; border-radius: 10px; border: none; 
+            background: var(--color-button-main-bg); 
+            color: var(--color-button-main-text); 
+            font-size: 1.05em; font-weight: 600; cursor: pointer; transition: background 0.2s; 
+        }
+
+        .c .card-footer button:hover { 
+            background: var(--color-button-hover); 
+            box-shadow: 0 0 10px var(--light-color); 
+        }
+
+        /* Style for the new Rate/Comment Button */
+        .c button.rate-comment-btn { 
+            background: var(--medium-color); /* Distinct color */
+            color: var(--light-color);
+        }
+        .c button.rate-comment-btn:hover {
+            background: var(--accent-color);
+        }
+
+        .share-btn { 
+            background: var(--medium-color); 
+            color: var(--color-text-primary); 
+            font-size: 0.9em; padding: 8px;
+        }
+        .share-btn:hover { 
+            background: #2D585E; 
+            color: var(--color-text-primary); 
+        }
+
+        .no-tool-found { 
+            grid-column: 1 / -1; text-align: center; padding: 50px; margin: 20px 0; 
+            background: var(--medium-color); 
+            border: 1px solid var(--color-card-border); 
+            border-radius: 15px; 
+            color: var(--light-color); 
+        }
+        .tool-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-top: 5px; }
+        .rating-display { color: gold; font-size: 1.2em; font-weight: bold; }
+        .favorite-btn { background: none; border: none; font-size: 1.5em; cursor: pointer; color: var(--color-text-secondary); transition: color 0.2s; }
+        .favorite-btn.active { color: #e94b3c; } 
+        .favorite-btn:hover { transform: scale(1.1); }
+        
+        #submitToolLink { text-align: center; margin: 40px auto 20px auto; display: block; color: var(--color-text-primary); font-size: 1.2em; text-decoration: none; border: 2px solid var(--color-text-primary); padding: 15px 30px; border-radius: 10px; width: fit-content; transition: background 0.2s, color 0.2s; }
+        #submitToolLink:hover { background: var(--color-text-primary); color: var(--dark-color); }
+        
+        /* --- Login/Register Wrapper (Modal) STYLES --- */
+        .wrapper {
+            position: fixed; 
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9); 
+            opacity: 0;
+            width: 400px;
+            height: 440px;
+            background: rgba(26, 63, 68, 0.9); 
+            border: 2px solid rgba(184, 227, 233, .5); 
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            z-index: 999; 
+            
+            transition: transform .5s cubic-bezier(.5, 1.5, .7, 1.2), opacity .4s ease, height .2s ease;
+            pointer-events: none; 
+        }
+
+        .wrapper.active-popup {
+            transform: translate(-50%, -50%) scale(1); 
+            opacity: 1;
+            pointer-events: auto; 
+        }
+
+        .wrapper.active{ height: 520px; }
+
+        .wrapper .form-box { width: 100%; padding: 40px; }
+        .wrapper .form-box.login { transition: transform .3s ease; transform: translateX(0); }
+        .wrapper.active .form-box.login { transition: none; transform: translateX(-400px); }
+        .wrapper .form-box.register { position: absolute; transition: none; transform: translateX(400px); }
+        .wrapper.active .form-box.register { transition: transform .3s ease; transform: translateX(0); }
+
+        .wrapper .icon-close {
+            position: absolute; top: 0; right: 0; width: 45px; height: 45px;
+            background: var(--accent-color); 
+            color: #fff;
+            font-size: 2em; display: flex; justify-content: center; align-items: center;
+            border-bottom-left-radius: 20px; cursor: pointer; z-index: 1;
+        }
+
+        .form-box h2 { 
+            font-size: 2em; 
+            color: var(--light-color); 
+            text-align: center; 
+        }
+        .input-box { 
+            position: relative; width: 100%; height: 50px; 
+            border-bottom: 2px solid var(--medium-color); 
+            margin: 30px 0; 
+        }
+        .input-box label{
+            position: absolute; top: 50%; left: 5px; transform: translateY(-50%);
+            font-size: 1em; 
+            color: var(--color-text-secondary); 
+            font-weight: 500; pointer-events: none; transition: .5s;
+        }
+        .input-box input:focus~label, .input-box input:valid~label { 
+            top: -5px; 
+            color: var(--light-color); 
+        }
+        .input-box input {
+            width: 100%; height: 100%; background: transparent; border: none; outline: none;
+            font-size: 1em; 
+            color: var(--light-color); 
+            font-weight: 600; padding: 0 35px 0 5px;
+            line-height: 1; 
+        }
+
+        .input-box .icon { 
+            position: absolute; right: 8px; font-size: 1.2em; 
+            color: var(--light-color); 
+            line-height: 57px; 
+        } 
+
+        .remember-forgot { 
+            font-size: .9em; 
+            color: var(--color-text-secondary); 
+            font-weight: 500; margin: -15px 0 15px; display: flex; justify-content: space-between; 
+        }
+        .remember-forgot label input { 
+            accent-color: var(--medium-color); 
+            margin-right: 3px; 
+        }
+        .remember-forgot a { 
+            color: var(--light-color); 
+            text-decoration: none; 
+        }
+        .remember-forgot a:hover { text-decoration: underline; }
+
+        .btn {
+            width: 100%; height: 45px; 
+            background: var(--accent-color); 
+            border: none; outline: none;
+            border-radius: 6px; cursor: pointer; font-size: 1em; color: #fff; font-weight: 500;
+        }
+        .btn:hover { background: #5C67FF; } 
+
+        .loin-register { 
+            font-size: .9em; 
+            color: var(--color-text-secondary); 
+            text-align: center; font-weight: 500; margin: 25px 0 10px; 
+        }
+        .loin-register p a { 
+            color: var(--light-color); 
+            text-decoration: none; font-weight: 600; 
+        }
+        .loin-register p a:hover{ text-decoration: underline; }
+
+        /* --- RATING/COMMENT MODAL STYLES (NEW) --- */
+        .feedback-wrapper {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9); 
+            opacity: 0;
+            width: 450px; 
+            height: auto;
+            padding-bottom: 20px;
+            background: rgba(26, 63, 68, 0.95); 
+            border: 2px solid rgba(184, 227, 233, .8); 
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
+            z-index: 1001; 
+            transition: transform .5s cubic-bezier(.5, 1.5, .7, 1.2), opacity .4s ease;
+            pointer-events: none; 
+        }
+        .feedback-wrapper.active-popup {
+            transform: translate(-50%, -50%) scale(1); 
+            opacity: 1;
+            pointer-events: auto; 
+        }
+        .feedback-content {
+            padding: 40px;
+            text-align: center;
+        }
+        .feedback-content h2 {
+            color: var(--light-color);
+            margin-bottom: 20px;
+        }
+        .rating-stars {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            cursor: pointer;
+            user-select: none;
+            letter-spacing: 5px;
+        }
+        .rating-stars span {
+            color: #555; /* Default unselected star */
+            transition: color 0.1s;
+        }
+        .rating-stars span.selected {
+            color: gold;
+        }
+        .feedback-wrapper textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--medium-color);
+            background: var(--dark-color);
+            color: var(--light-color);
+            margin-bottom: 20px;
+            font-size: 1em;
+            resize: vertical;
+        }
+
+        /* --- NOTIFICATION POPUP STYLING --- */
+        .notification-popup {
+            position: fixed; top: 20px; right: 20px;
+            background: linear-gradient(135deg, var(--accent-color), #5C67FF); 
+            color: #fff; padding: 15px 25px; border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); z-index: 1000; display: flex;
+            align-items: center; opacity: 0; transform: translateX(100%);
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+        }
+        .notification-popup.show { opacity: 1; transform: translateX(0); }
+        .notification-popup p { margin: 0; padding-right: 15px; font-weight: 500; }
+        .close-notification { cursor: pointer; font-size: 1.2em; font-weight: bold; opacity: 0.8; transition: opacity 0.2s; }
+        .close-notification:hover { opacity: 1; }
+        
+        /* --- Overlay for modal --- */
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7); z-index: 998;
+            opacity: 0; pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        /* New class to ensure overlay works for both modals */
+        .overlay.active-overlay { 
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        @media (max-width: 700px) {
+            h1 {font-size: 2em;}
+            .auth-buttons { position: static; margin-top: 15px; justify-content: center; }
+            header { padding-bottom: 15px; }
+            .g {grid-template-columns: 1fr; padding: 15px;}
+            #s {width: 90%; margin-top: 20px; padding: 15px 20px;}
+            .category-tabs {justify-content: flex-start; overflow-x: scroll; padding-bottom: 5px;}
+            .category-tabs::-webkit-scrollbar {display: none;}
+            /* Apply new dimensions to both modals for mobile */
+            .wrapper, .feedback-wrapper { width: 95%; height: auto; max-height: 90vh; }
+        }
+    </style>
+</head>
+<body id="body">
+    
+    <div id="notificationPopup" class="notification-popup">
+        <p id="notificationText">Welcome! Explore 250+ AI tools.</p>
+        <span class="close-notification" onclick="closeNotification()">&#x2715;</span>
+    </div>
+
+    <header>
+        <div class="auth-buttons">
+            <button id="themeToggleBtn" aria-label="Toggle Theme">🌙</button> 
+            <button id="globalFeedbackBtn" aria-label="Give Feedback">Feedback ⭐</button>
+            <button id="loginBtn" class="btnLogin-popup">Login</button>
+            <button id="registerBtn" class="btnLogin-popup">Register</button>
+        </div>
+        <div class="logo">AI</div>
+        <h1>AI Tools Hub</h1>
+        <p class="subtitle" id="toolCountSubtitle">Discover 250 Essential Tools for Every Need</p>
+    </header>
+
+    <div class="utility-container">
+        <input id="s" placeholder="Search 250+ AI tools by name or description..." aria-label="Search AI tools">
+        
+        <div class="category-tabs" id="categoryTabs">
+            <button class="category-btn active" data-category="All" onclick="filterByCategory('All', this)">All Tools</button>
+            <button class="category-btn" data-category="Chat" onclick="filterByCategory('Chat', this)">Chatbots</button>
+            <button class="category-btn" data-category="Image" onclick="filterByCategory('Image', this)">Image Gen</button>
+            <button class="category-btn" data-category="Video" onclick="filterByCategory('Video', this)">Video Tools</button>
+            <button class="category-btn" data-category="Writing" onclick="filterByCategory('Writing', this)">Content Writing</button>
+            <button class="category-btn" data-category="Code" onclick="filterByCategory('Code', this)">Coding</button>
+            <button class="category-btn" data-category="Audio" onclick="filterByCategory('Audio', this)">Audio & Voice</button>
+            <button class="category-btn" data-category="Research" onclick="filterByCategory('Research', this)">Research</button>
+            <button class="category-btn" data-category="Productivity" onclick="filterByCategory('Productivity', this)">Productivity</button>
+            <button class="category-btn" data-category="Favorite" onclick="filterByCategory('Favorite', this)">⭐ Favorites</button>
+        </div>
+    </div>
+
+    <div class="g" id="list"></div>
+
+    <a href="#" id="submitToolLink" onclick="alert('Tool Submission form will open here!')">🚀 Submit A New AI Tool</a>
+
+    <div class="wrapper" id="loginWrapper">
+        <span class="icon-close" id="iconClose">
+            <ion-icon name="close"></ion-icon>
+        </span>
+
+        <div class="form-box login">
+            <h2>Login</h2>
+            <form action="#">
+                <div class="input-box">
+                    <span class="icon"><ion-icon name="mail"></ion-icon></span>
+                    <input type="email" required>
+                    <label>Email</label>
+                </div>
+                <div class="input-box">
+                    <span class="icon"><ion-icon name="lock-closed"></ion-icon></span>
+                    <input type="Password" required>
+                    <label>Password</label>
+                </div>
+                <div class="remember-forgot">
+                    <label><input type="checkbox">Remember me</label>
+                    <a href="#">Forget Password?</a>
+                </div>
+                <button type="submit" class="btn">Login</button>
+                <div class="loin-register">
+                    <p>Don't have an account? <a href="#" class="register-link">Register</a></p>
+                </div>
+            </form>
+        </div>
+
+        <div class="form-box register">
+            <h2>Registration</h2>
+            <form action="#">
+                <div class="input-box">
+                    <span class="icon"><ion-icon name="person"></ion-icon></span>
+                    <input type="text" required>
+                    <label>Username</label>
+                </div>
+                <div class="input-box">
+                    <span class="icon"><ion-icon name="mail"></ion-icon></span>
+                    <input type="email" required>
+                    <label>Email</label>
+                </div>
+                <div class="input-box">
+                    <span class="icon"><ion-icon name="lock-closed"></ion-icon></span>
+                    <input type="Password" required>
+                    <label>Password</label>
+                </div>
+                <div class="remember-forgot">
+                    <label><input type="checkbox">agree to the terms & conditions</label>
+                </div>
+                <button type="submit" class="btn">Register</button>
+                <div class="loin-register">
+                    <p>Already have an account? <a href="#" class="login-link">Login</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="feedback-wrapper" id="feedbackWrapper">
+        <span class="icon-close" id="feedbackIconClose">
+            <ion-icon name="close"></ion-icon>
+        </span>
+
+        <div class="feedback-content">
+            <h2 id="feedbackTitle">Rate/Comment for Tool Name</h2>
+            
+            <p style="margin-bottom: 5px; color: var(--light-medium-color);">Your Rating:</p>
+            <div class="rating-stars" id="ratingStars">
+                <span data-value="1">★</span>
+                <span data-value="2">★</span>
+                <span data-value="3">★</span>
+                <span data-value="4">★</span>
+                <span data-value="5">★</span>
+            </div>
+
+            <p style="margin-bottom: 5px; color: var(--light-medium-color);">Your Comment:</p>
+            <textarea id="commentText" placeholder="Write your review here..."></textarea>
+            
+            <button type="button" class="btn" id="submitFeedbackBtn">Submit Feedback</button>
+            <input type="hidden" id="currentToolName" value="">
+        </div>
+    </div>
+    <div class="overlay"></div>
+
+    <script>
+        // --- VARIABLES ---
+        // Login/Registration Variables
+        const wrapper = document.querySelector('.wrapper');
+        const loginLink = document.querySelector('.login-link');
+        const registerLink = document.querySelector('.register-link');
+        const btnPopups = document.querySelectorAll('.btnLogin-popup');
+        const iconClose = document.getElementById('iconClose');
+        
+        // Theme Toggle Variables
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const body = document.body;
+
+        // Notification Variables
+        const notificationPopup = document.getElementById('notificationPopup');
+        const notificationText = document.getElementById('notificationText');
+        
+        // Overlay Variable
+        const overlay = document.querySelector('.overlay');
+
+        // Feedback Modal Variables (NEW)
+        const feedbackWrapper = document.getElementById('feedbackWrapper');
+        const feedbackIconClose = document.getElementById('feedbackIconClose');
+        const globalFeedbackBtn = document.getElementById('globalFeedbackBtn');
+        const feedbackTitle = document.getElementById('feedbackTitle');
+        const ratingStars = document.getElementById('ratingStars');
+        const commentText = document.getElementById('commentText');
+        const submitFeedbackBtn = document.getElementById('submitFeedbackBtn');
+        const currentToolNameInput = document.getElementById('currentToolName');
+        let currentRating = 0; // State variable for current rating
+        
+        // AI Hub Variables
+        let currentCategory = 'All';
+        const baseTools = [
+            {n:"ChatGPT", d:"General AI Chat Assistant for complex tasks", l:"https://chat.openai.com", category: "Chat", rating: 4.8},
+            {n:"Claude AI", d:"Advanced AI Model for long-context comprehension", l:"https://claude.ai", category: "Chat", rating: 4.7},
+            {n:"Gemini", d:"Google's AI for search and productivity", l:"https://gemini.google.com", category: "Chat", rating: 4.6},
+            {n:"Perplexity AI", d:"AI Answer Engine that cites sources for factual answers", l:"https://www.perplexity.ai", category: "Chat", rating: 4.5},
+            {n:"Midjourney", d:"Generates high-quality, artistic images from text prompts (Discord)", l:"https://www.midjourney.com", category: "Image", rating: 4.9},
+            {n:"DALL-E 3", d:"OpenAI's image generator, excels at realistic and complex scenes", l:"https://openai.com/dall-e", category: "Image", rating: 4.7},
+            {n:"ElevenLabs", d:"High-quality AI voice cloning and text-to-speech for realistic audio", l:"https://elevenlabs.io", category: "Audio", rating: 4.8},
+            {n:"Runway Gen-2", d:"Text-to-video and image-to-video generation for short clips", l:"https://runwayml.com", category: "Video", rating: 4.6},
+            {n:"Jasper", d:"AI Copywriter for blogs, marketing, and social media content", l:"https://www.jasper.ai", category: "Writing", rating: 4.5},
+            {n:"GitHub Copilot", d:"AI pair programmer for code completion and suggestions", l:"https://github.com/features/copilot", category: "Code", rating: 4.9},
+            {n:"Consensus", d:"AI search engine for research papers and factual scientific answers", l:"https://consensus.app", category: "Research", rating: 4.4},
+            {n:"Notion AI", d:"AI integrated into Notion for notes, docs, summaries, and drafting", l:"https://www.notion.so/product/ai", category: "Writing", rating: 4.3},
+            {n:"Tome", d:"Creates presentations and documents from a simple prompt", l:"https://tome.app", category: "Productivity", rating: 4.2},
+            {n:"Descript", d:"All-in-one video and audio editor with advanced transcription", l:"https://www.descript.com", category: "Video", rating: 4.5},
+            {n:"Firefly (Adobe)", d:"Generative fill and text effects for creative image editing", l:"https://firefly.adobe.com", category: "Image", rating: 4.6},
+            {n:"Synthesia", d:"Creates realistic AI avatar videos from text input", l:"https://www.synthesia.io", category: "Video", rating: 4.3},
+            {n:"Beautiful.ai", d:"AI-powered presentation software for quick, aesthetic slides", l:"https://www.beautiful.ai", category: "Productivity", rating: 4.1},
+            {n:"Code Llama", d:"Meta's open-source Large Language Model for coding tasks", l:"https://ai.meta.com/blog/code-llama-large-language-model-coding/", category: "Code", rating: 4.7},
+            {n:"Zapier AI", d:"Connects apps and automates workflows using AI logic", l:"https://zapier.com/ai", category: "Productivity", rating: 4.4},
+            {n:"Rytr", d:"Fast and simple AI writing assistant for short-form content", l:"https://rytr.me", category: "Writing", rating: 4.1},
+            ...Array(30).fill(null).map((_, i) => ({
+                n: `Core Tool ${i + 21}`, 
+                d: `A reliable AI solution for ${["data processing", "creative brainstorming", "marketing automation", "SEO optimization", "financial analysis"][i % 5]}.`, 
+                l: `https://coretool-${i+21}.com`, 
+                category: ["Writing", "Image", "Code", "Video", "Research", "Audio", "Productivity"][i % 7],
+                rating: (Math.random() * (0.8) + 4.0).toFixed(1)
+            }))
+        ];
+
+        const totalDummyCount = 200;
+        const dummyTools = Array(totalDummyCount).fill(null).map((_, i) => ({
+            n: `Tool #${i + 51}`, 
+            d: `A specialized tool for ${["enhancing photos", "generating SQL queries", "translating documents", "creating music tracks", "summarizing meetings"][i % 5]}.`, 
+            l: `https://dummy-tool-${i+51}.com`, 
+            category: ["Writing", "Image", "Code", "Video", "Chat", "Audio", "Research", "Productivity"][i % 8],
+            rating: (Math.random() * (0.5) + 4.0).toFixed(1)
+        }));
+
+        const tools = [...baseTools, ...dummyTools]; 
+        const listElement = document.getElementById('list');
+        const searchInput = document.getElementById('s');
+
+
+        // --- LOGIN/REGISTRATION LOGIC ---
+
+        // Event listeners for the header buttons
+        btnPopups.forEach(btn => {
+            btn.addEventListener('click', () => {
+                wrapper.classList.add('active-popup');
+                overlay.classList.add('active-overlay'); // Activate overlay
+                if (btn.id === 'registerBtn') {
+                    wrapper.classList.add('active');
+                } else {
+                    wrapper.classList.remove('active');
+                }
+                showNotification('Welcome! Login or Register to save your Favorites.', 5000); 
+            });
+        });
+
+        // Event listeners for the links inside the form
+        registerLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            wrapper.classList.add('active');
+        });
+
+        loginLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            wrapper.classList.remove('active');
+        });
+
+        iconClose.addEventListener('click', () => {
+            wrapper.classList.remove('active-popup');
+            overlay.classList.remove('active-overlay'); // Deactivate overlay
+        });
+
+
+        // --- RATING/FEEDBACK LOGIC (NEW) ---
+
+        // Function to update star visuals
+        function updateStarDisplay(rating) {
+            currentRating = rating;
+            ratingStars.querySelectorAll('span').forEach(star => {
+                const starValue = parseInt(star.getAttribute('data-value'));
+                if (starValue <= rating) {
+                    star.classList.add('selected');
+                    star.style.color = 'gold';
+                } else {
+                    star.classList.remove('selected');
+                    star.style.color = '#555';
+                }
+            });
+        }
+
+        // Function to open the feedback modal, setting tool context if provided
+        window.openFeedbackModal = function(toolName = null) {
+            feedbackWrapper.classList.add('active-popup');
+            overlay.classList.add('active-overlay'); // Activate overlay
+            wrapper.classList.remove('active-popup'); // Close login if open
+
+            if (toolName) {
+                feedbackTitle.textContent = `Rate/Comment for: ${toolName}`;
+                currentToolNameInput.value = toolName;
+                showNotification(`Giving feedback for ${toolName}.`, 3000);
+            } else {
+                feedbackTitle.textContent = "General Site Feedback & Suggestions";
+                currentToolNameInput.value = 'General Site Feedback';
+                showNotification("Providing general site feedback.", 3000);
+            }
+            
+            // Reset modal state
+            currentRating = 0;
+            commentText.value = '';
+            updateStarDisplay(0); // Reset visual stars
+        }
+        
+        // NEW FUNCTION for Rate/Comment button in tool card
+        window.handleRateComment = function(toolName) {
+            openFeedbackModal(toolName);
+        }
+
+        // Star interaction logic (Hover and Click)
+        ratingStars.addEventListener('mouseover', (e) => {
+            if (e.target.tagName === 'SPAN') {
+                const hoverValue = parseInt(e.target.getAttribute('data-value'));
+                ratingStars.querySelectorAll('span').forEach(star => {
+                    const starValue = parseInt(star.getAttribute('data-value'));
+                    if (starValue <= hoverValue) {
+                        star.style.color = 'yellow';
+                    } else if (!star.classList.contains('selected')) {
+                        star.style.color = '#555';
+                    }
+                });
+            }
+        });
+
+        ratingStars.addEventListener('mouseout', () => {
+            updateStarDisplay(currentRating); // Reset to current selected rating
+        });
+
+        ratingStars.addEventListener('click', (e) => {
+            if (e.target.tagName === 'SPAN') {
+                const clickValue = parseInt(e.target.getAttribute('data-value'));
+                updateStarDisplay(clickValue);
+            }
+        });
+
+        // Feedback Submission Handler
+        submitFeedbackBtn.addEventListener('click', () => {
+            const toolName = currentToolNameInput.value;
+            const rating = currentRating;
+            const comment = commentText.value.trim();
+
+            if (rating === 0 && comment === '') {
+                showNotification('Please provide a rating or comment before submitting.', 4000);
+                return;
+            }
+
+            // --- PLACEHOLDER SUBMISSION LOGIC ---
+            // In a real application, you would send this data to a server here.
+            
+            feedbackWrapper.classList.remove('active-popup');
+            overlay.classList.remove('active-overlay'); // Deactivate overlay
+
+            let message = '';
+            if (toolName === 'General Site Feedback') {
+                message = `Thank you for your site feedback!`;
+            } else {
+                message = `Thank you! Your ${rating}/5 rating and comment for "${toolName}" has been recorded (Placeholder).`;
+            }
+
+            showNotification(message, 6000);
+        });
+
+        // Close Feedback Modal
+        feedbackIconClose.addEventListener('click', () => {
+            feedbackWrapper.classList.remove('active-popup');
+            overlay.classList.remove('active-overlay'); // Deactivate overlay
+        });
+
+        // Global Feedback Button Listener
+        globalFeedbackBtn.addEventListener('click', () => {
+            openFeedbackModal(null); // Open for general feedback
+        });
+
+
+        // --- THEME TOGGLE LOGIC ---
+        
+        // Function to check and set theme from localStorage (Local saving)
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark'; 
+
+            if (savedTheme === 'light') {
+                body.classList.add('light-mode');
+                themeToggleBtn.innerHTML = '☀️'; // Sun icon for light mode
+            } else {
+                body.classList.remove('light-mode');
+                themeToggleBtn.innerHTML = '🌙'; // Moon icon for dark mode
+            }
+        }
+
+        // Toggle logic
+        themeToggleBtn.addEventListener('click', () => {
+            body.classList.toggle('light-mode');
+            const isLightMode = body.classList.contains('light-mode');
+            const theme = isLightMode ? 'light' : 'dark';
+            
+            localStorage.setItem('theme', theme);
+            themeToggleBtn.innerHTML = isLightMode ? '☀️' : '🌙';
+            showNotification(`Switched to ${theme.toUpperCase()} Theme!`, 3000);
+        });
+
+
+        // --- NOTIFICATION FUNCTIONS ---
+
+        function showNotification(message, duration = 4000) {
+            notificationText.textContent = message;
+            notificationPopup.classList.add('show');
+            
+            setTimeout(() => {
+                closeNotification();
+            }, duration);
+        }
+
+        window.closeNotification = function() {
+            notificationPopup.classList.remove('show');
+        }
+
+
+        // --- AI HUB CORE LOGIC ---
+
+        function getStarRating(rating) {
+            const fullStars = '★'.repeat(Math.floor(rating));
+            const emptyStars = '☆'.repeat(5 - Math.floor(rating));
+            return `${fullStars}${emptyStars} (${rating})`;
+        }
+
+        function getFavorites() {
+            // Uses localStorage (your 'local drive' saving for favorites)
+            return JSON.parse(localStorage.getItem('favorite_tools') || '[]');
+        }
+
+        window.toggleFavorite = function(toolUrl, buttonElement) {
+            let favorites = getFavorites();
+            const index = favorites.indexOf(toolUrl);
+
+            if (index > -1) {
+                favorites.splice(index, 1);
+                buttonElement.classList.remove('active');
+                buttonElement.innerHTML = '🤍';
+            } else {
+                favorites.push(toolUrl);
+                buttonElement.classList.add('active');
+                buttonElement.innerHTML = '❤️';
+            }
+            // Saves to localStorage
+            localStorage.setItem('favorite_tools', JSON.stringify(favorites));
+
+            // If currently viewing favorites, re-render
+            if (currentCategory === 'Favorite') {
+                const favoriteButton = document.querySelector('[data-category="Favorite"]');
+                if (favoriteButton) filterByCategory('Favorite', favoriteButton);
+            }
+        }
+        
+        window.shareTool = function(toolName, toolUrl) {
+            const shareText = `Check out this amazing AI tool: ${toolName} at ${toolUrl}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: toolName,
+                    text: shareText,
+                    url: toolUrl,
+                }).then(() => {
+                    showNotification('Tool shared successfully!', 3000);
+                }).catch(error => {
+                    console.error('Sharing failed', error);
+                });
+            } else {
+                navigator.clipboard.writeText(shareText).then(() => {
+                    showNotification('Link copied to clipboard!', 3000);
+                }).catch(err => {
+                    alert(`Copy failed. Link: ${toolUrl}`);
+                });
+            }
+        }
+        
+
+        function showTools(toolArray) {
+            if (toolArray.length === 0) {
+                listElement.innerHTML = `
+                    <div class="no-tool-found">
+                        <h2>No Tool Found 😔</h2>
+                        <p>Try changing your search terms or clear the search box.</p>
+                    </div>`;
+                document.getElementById('toolCountSubtitle').textContent = `Showing 0 Tools.`;
+                return;
+            }
+
+            let htmlContent = '';
+            const favorites = getFavorites();
+
+            toolArray.forEach((a) => {
+                let isFavorited = favorites.includes(a.l);
+
+                // Open tool link in a new tab
+                const buttonAction = `window.open('${a.l}', '_blank')`;
+                
+                htmlContent += `
+                    <div class="c" data-category="${a.category}">
+                        <div class="tool-meta">
+                            <span class="rating-display">${getStarRating(a.rating)}</span>
+                            <div>
+                                <button 
+                                    class="favorite-btn ${isFavorited ? 'active' : ''}" 
+                                    data-url="${a.l}" 
+                                    onclick="toggleFavorite('${a.l}', this)">
+                                    ${isFavorited ? '❤️' : '🤍'}
+                                </button>
+                            </div>
+                        </div>
+                        <h3>${a.n}</h3>
+                        <p>${a.d}</p>
+                        <div class="card-footer">
+                            <button class="rate-comment-btn" 
+                                onclick="handleRateComment('${a.n}')">
+                                Rate/Comment ⭐
+                            </button>
+                            <button onclick="${buttonAction}">Open Tool</button>
+                            <button class="share-btn" 
+                                onclick="shareTool('${a.n}', '${a.l}')">
+                                Share 🔗
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            listElement.innerHTML = htmlContent;
+            document.getElementById('toolCountSubtitle').textContent = `Showing ${toolArray.length} Tools`;
+        }
+
+        window.filterByCategory = function(category, buttonElement) {
+            currentCategory = category;
+
+            // Update active button state
+            document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+            buttonElement.classList.add('active');
+
+            let filteredTools;
+            const searchTerm = searchInput.value.toLowerCase().trim();
+
+            // First filter by category
+            if (category === 'All') {
+                filteredTools = tools;
+            } else if (category === 'Favorite') {
+                const favorites = getFavorites();
+                filteredTools = tools.filter(tool => favorites.includes(tool.l));
+            } else {
+                filteredTools = tools.filter(tool => tool.category === category);
+            }
+
+            // Then filter by search term (if any)
+            if (searchTerm) {
+                 filteredTools = filteredTools.filter(tool => 
+                    tool.n.toLowerCase().includes(searchTerm) || 
+                    tool.d.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            showTools(filteredTools);
+        }
+
+        searchInput.addEventListener('input', () => {
+            // Re-run the current filter/search combination
+            const activeCategoryButton = document.querySelector('.category-btn.active');
+            const category = activeCategoryButton ? activeCategoryButton.getAttribute('data-category') : 'All';
+            filterByCategory(category, activeCategoryButton || document.querySelector('[data-category="All"]'));
+        });
+
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load saved theme preference on initialization
+            loadTheme();
+
+            // Initialize the AI tool list
+            showTools(tools);
+            
+            // Initial welcome notification
+            showNotification('Welcome to the AI Tools Hub! Filter or Search below.', 4000);
+        });
+
+    </script>
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</body>
+</html>
